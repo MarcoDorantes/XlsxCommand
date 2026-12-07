@@ -584,6 +584,8 @@ IdIgnored Name
     - [Component-level executable functional specification](#xlsxcommand--executable-functional-specification)
     - [Integration-level executable functional specification](#xlsxcommand--executable-functional-specification)
 
+[*Back to top*](#xlsxcommand--documentation-corpus)
+
 ## Summary
 The complete set of functional scenarios supported by `XlsxCommand` is conveyed in this executable functional specification — of which the entry point is `XlsxCommand\source\spec\functional_spec.Tests.ps1`.
 
@@ -615,6 +617,8 @@ Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1
     - [Directed acyclic graph (DAG) of major external dependencies](#directed-acyclic-graph-dag-of-major-external-dependencies)
         - [Export-WorksheetXlsx Cmdlet external dependencies](#export-worksheetxlsx-cmdlet-external-dependencies)
         - [Import-WorksheetXlsx Cmdlet external dependencies](#import-worksheetxlsx-cmdlet-external-dependencies)
+
+[*Back to top*](#xlsxcommand--documentation-corpus)
 
 ## Summary
 
@@ -651,3 +655,5 @@ By '*external*' we mean a dependency whose design evolution is self-governing an
 `Import-WorksheetXlsx` transitively depends on [IllyumL2T.Core](https://www.nuget.org/packages/IllyumL2T.Core/) for cell value/field parsing in LINQ-to-XLSX processing.
 
 `Import-WorksheetXlsx` transitively depends on [DocumentFormat.OpenXml](https://www.nuget.org/packages/DocumentFormat.OpenXml/) for Microsoft Office Open XML Spreadsheet document format processing.
+
+[*Back to top*](#xlsxcommand--documentation-corpus)
