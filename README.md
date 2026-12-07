@@ -2,16 +2,16 @@
 
 ## Table of Contents
 
-- [XlsxCommand](#xlsxcommand)
-    - [User's guide (usage scenarios)](#xlsxcommand)
-    - [Executable functional specification](#xlsxcommand)
-    - [Programmer's guide (technical specification)](#xlsxcommand)
+- [XlsxCommand](#xlsxcommand--documentation-corpus)
+    - [User's guide (usage scenarios)](#xlsxcommand--users-guide-usage-scenarios)
+    - [Executable functional specification](#xlsxcommand--executable-functional-specification)
+    - [Programmer's guide (technical specification)](#xlsxcommand--programmers-guide-technical-specification)
 
 # XlsxCommand — User's guide (usage scenarios)
 
 ## Table of Contents
 
-- [XlsxCommand — User's guide (usage scenarios)](#xlsxcommand)
+- [XlsxCommand — User's guide (usage scenarios)](#xlsxcommand--users-guide-usage-scenarios)
     - [Summary](#summary)
     - [The idea of a single ‘*table*’ per Worksheet tab](#the-idea-of-a-single-table-per-worksheet-tab)
     - [Installation](#installation)
@@ -577,12 +577,12 @@ IdIgnored Name
 
 ## Table of Contents
 
-- [XlsxCommand — Executable functional specification](#xlsxcommand)
-    - [Summary](#summary)
-    - [Installation](#installation)
-        - [Installation prerequisites](#installation-prerequisites)
-    - [Component-level executable functional specification](#summary)
-    - [Integration-level executable functional specification](#summary)
+- [XlsxCommand — Executable functional specification](#xlsxcommand--executable-functional-specification)
+    - [Summary](#summary-1)
+    - [Installation](#installation-1)
+        - [Installation prerequisites](#installation-prerequisites-1)
+    - [Component-level executable functional specification](#xlsxcommand--executable-functional-specification)
+    - [Integration-level executable functional specification](#xlsxcommand--executable-functional-specification)
 
 ## Summary
 The complete set of functional scenarios supported by `XlsxCommand` is conveyed in this executable functional specification — of which the entry point is `XlsxCommand\source\spec\functional_spec.Tests.ps1`.
@@ -593,13 +593,15 @@ These executable functional scenarios have been specified on the following runti
 1. [`XlsxCommand` (see installation prerequisites)](#installation-prerequisites)
 2. [Pester 6.3.0](https://pester.dev/docs/introduction/installation)
 
-## Direct CLI execution from outside PowerShell
+## Component-level executable functional specification
+
+### Direct CLI execution from outside PowerShell
 
 ```
 pwsh.exe -nop -c "&{ Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1 }"
 ```
 
-## Direct CLI execution inside a PowerShell session
+### Direct CLI execution inside a PowerShell session
 ```
 Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1
 ```
@@ -608,8 +610,8 @@ Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1
 
 ## Table of Contents
 
-- [XlsxCommand — Programmer's guide (technical specification)](#xlsxcommand)
-    - [Summary](#summary)
+- [XlsxCommand — Programmer's guide (technical specification)](#xlsxcommand--programmers-guide-technical-specification)
+    - [Summary](#summary-2)
     - [Directed acyclic graph (DAG) of major external dependencies](#directed-acyclic-graph-dag-of-major-external-dependencies)
         - [Export-WorksheetXlsx Cmdlet external dependencies](#export-worksheetxlsx-cmdlet-external-dependencies)
         - [Import-WorksheetXlsx Cmdlet external dependencies](#import-worksheetxlsx-cmdlet-external-dependencies)
