@@ -1,13 +1,19 @@
-# XlsxCommand
+# XlsxCommand — Documentation corpus
 
 ## Table of Contents
 
 - [XlsxCommand](#xlsxcommand)
+    - [User's guide (usage scenarios)](#xlsxcommand)
+    - [Executable functional specification](#xlsxcommand)
+    - [Programmer's guide (technical specification)](#xlsxcommand)
+
+# XlsxCommand — User's guide (usage scenarios)
+
+## Table of Contents
+
+- [XlsxCommand — User's guide (usage scenarios)](#xlsxcommand)
     - [Summary](#summary)
     - [The idea of a single ‘*table*’ per Worksheet tab](#the-idea-of-a-single-table-per-worksheet-tab)
-    - [Directed acyclic graph (DAG) of major external dependencies](#directed-acyclic-graph-dag-of-major-external-dependencies)
-        - [Export-WorksheetXlsx Cmdlet external dependencies](#export-worksheetxlsx-cmdlet-external-dependencies)
-        - [Import-WorksheetXlsx Cmdlet external dependencies](#import-worksheetxlsx-cmdlet-external-dependencies)
     - [Installation](#installation)
         - [Installation prerequisites](#installation-prerequisites)
         - [Installation location and scope](#installation-location-and-scope)
@@ -52,40 +58,6 @@ For the case of `Import-WorksheetXlsx`, like the [PowerShell `Import-Csv` Cmdlet
 
 ## The idea of a single ‘*table*’ per Worksheet tab
 For `XlsxCommand`, the idea of a ‘*table*’ is just a choice made by you to organize your related data in Excel Worksheet cells as rows and columns. One ‘*table*’ per Excel Worksheet tab. This choice is not directly related to any feature by Microsoft Excel where an explicit Excel Table is used. For example, the feature by which you are able to have as many Excel Tables as you like in the same Worksheet tab (see [Overview of Excel tables](https://support.microsoft.com/en-us/excel/overview-of-excel-tables)). Those other uses of the same word ‘*table*’ are not directly related to the idea of a single ‘*table*’ per Worksheet tab here.
-
-## Directed acyclic graph (DAG) of major external dependencies
-By '*major*' we mean a dependency which provides most of the functionality for a feature.
-
-By '*external*' we mean a dependency whose design evolution is self-governing and separated from `XlsxCommand`.
-```
-                                           XlsxCommand
-                            -------------------------------------------
-                             |                  |                    |
-                             |                  |                    |
-                             |                  V                    |
-                             |     ExcelXLSXWorksheetValidator       |
-                             |                  |                    |
-                             |                  |                    |
-                             V                  |                    V
-                      ExcelXLSXWorksheetWriter  |  ExcelXLSXWorksheetReader
-                                      |         |       |            |
-                                      |         |       |            |
-                                      V         V       V            V
-                                    DocumentFormat.OpenXml       IllyumL2T.Core
-```
-`XlsxCommand` directly depends on [ExcelXLSXWorksheetValidator](https://www.nuget.org/packages/ExcelXLSXWorksheetValidator/) for the rule checking of the Open XML SDK Validator in [DocumentFormat.OpenXml](https://www.nuget.org/packages/DocumentFormat.OpenXml/). Such component checks the rules related to Microsoft Office Open XML Spreadsheet document format.
-
-### Export-WorksheetXlsx Cmdlet external dependencies
-`Export-WorksheetXlsx` directly depends on [ExcelXLSXWorksheetWriter](https://www.nuget.org/packages/ExcelXLSXWorksheetWriter/) for both abstrations: individual two-dimensional tabular grid, and a set of two-dimensional tabular grids.
-
-`Export-WorksheetXlsx` transitively depends on [DocumentFormat.OpenXml](https://www.nuget.org/packages/DocumentFormat.OpenXml/) for Microsoft Office Open XML Spreadsheet document format processing.
-
-### Import-WorksheetXlsx Cmdlet external dependencies
-`Import-WorksheetXlsx` directly depends on [ExcelXLSXWorksheetReader](https://www.nuget.org/packages/ExcelXLSXWorksheetReader/) for individual two-dimensional tabular grid, a set of two-dimensional tabular grids, and LINQ-to-XLSX abstrations.
-
-`Import-WorksheetXlsx` transitively depends on [IllyumL2T.Core](https://www.nuget.org/packages/IllyumL2T.Core/) for cell value/field parsing in LINQ-to-XLSX processing.
-
-`Import-WorksheetXlsx` transitively depends on [DocumentFormat.OpenXml](https://www.nuget.org/packages/DocumentFormat.OpenXml/) for Microsoft Office Open XML Spreadsheet document format processing.
 
 ## Installation
 ### Installation prerequisites
@@ -600,3 +572,80 @@ IdIgnored Name
           Process2
           Process3
 ```
+
+# XlsxCommand — Executable functional specification
+
+## Table of Contents
+
+- [XlsxCommand — Executable functional specification](#xlsxcommand)
+    - [Summary](#summary)
+    - [Installation](#installation)
+        - [Installation prerequisites](#installation-prerequisites)
+    - [Component-level executable functional specification](#summary)
+    - [Integration-level executable functional specification](#summary)
+
+## Summary
+The complete set of functional scenarios supported by `XlsxCommand` is conveyed in this executable functional specification — of which the entry point is `XlsxCommand\source\spec\functional_spec.Tests.ps1`.
+
+## Installation
+### Installation prerequisites
+These executable functional scenarios have been specified on the following runtime environment:
+1. [`XlsxCommand` (see installation prerequisites)](#installation-prerequisites)
+2. [Pester 6.3.0](https://pester.dev/docs/introduction/installation)
+
+## Direct CLI execution from outside PowerShell
+
+```
+pwsh.exe -nop -c "&{ Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1 }"
+```
+
+## Direct CLI execution inside a PowerShell session
+```
+Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1
+```
+
+# XlsxCommand — Programmer's guide (technical specification)
+
+## Table of Contents
+
+- [XlsxCommand — Programmer's guide (technical specification)](#xlsxcommand)
+    - [Summary](#summary)
+    - [Directed acyclic graph (DAG) of major external dependencies](#directed-acyclic-graph-dag-of-major-external-dependencies)
+        - [Export-WorksheetXlsx Cmdlet external dependencies](#export-worksheetxlsx-cmdlet-external-dependencies)
+        - [Import-WorksheetXlsx Cmdlet external dependencies](#import-worksheetxlsx-cmdlet-external-dependencies)
+
+## Summary
+
+## Directed acyclic graph (DAG) of major external dependencies
+By '*major*' we mean a dependency which provides most of the functionality for a feature.
+
+By '*external*' we mean a dependency whose design evolution is self-governing and separated from `XlsxCommand`.
+```
+                                           XlsxCommand
+                            -------------------------------------------
+                             |                  |                    |
+                             |                  |                    |
+                             |                  V                    |
+                             |     ExcelXLSXWorksheetValidator       |
+                             |                  |                    |
+                             |                  |                    |
+                             V                  |                    V
+                      ExcelXLSXWorksheetWriter  |  ExcelXLSXWorksheetReader
+                                      |         |       |            |
+                                      |         |       |            |
+                                      V         V       V            V
+                                    DocumentFormat.OpenXml       IllyumL2T.Core
+```
+`XlsxCommand` directly depends on [ExcelXLSXWorksheetValidator](https://www.nuget.org/packages/ExcelXLSXWorksheetValidator/) for the rule checking of the Open XML SDK Validator in [DocumentFormat.OpenXml](https://www.nuget.org/packages/DocumentFormat.OpenXml/). Such component checks the rules related to Microsoft Office Open XML Spreadsheet document format.
+
+## Export-WorksheetXlsx Cmdlet external dependencies
+`Export-WorksheetXlsx` directly depends on [ExcelXLSXWorksheetWriter](https://www.nuget.org/packages/ExcelXLSXWorksheetWriter/) for both abstrations: individual two-dimensional tabular grid, and a set of two-dimensional tabular grids.
+
+`Export-WorksheetXlsx` transitively depends on [DocumentFormat.OpenXml](https://www.nuget.org/packages/DocumentFormat.OpenXml/) for Microsoft Office Open XML Spreadsheet document format processing.
+
+## Import-WorksheetXlsx Cmdlet external dependencies
+`Import-WorksheetXlsx` directly depends on [ExcelXLSXWorksheetReader](https://www.nuget.org/packages/ExcelXLSXWorksheetReader/) for individual two-dimensional tabular grid, a set of two-dimensional tabular grids, and LINQ-to-XLSX abstrations.
+
+`Import-WorksheetXlsx` transitively depends on [IllyumL2T.Core](https://www.nuget.org/packages/IllyumL2T.Core/) for cell value/field parsing in LINQ-to-XLSX processing.
+
+`Import-WorksheetXlsx` transitively depends on [DocumentFormat.OpenXml](https://www.nuget.org/packages/DocumentFormat.OpenXml/) for Microsoft Office Open XML Spreadsheet document format processing.
