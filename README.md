@@ -627,6 +627,7 @@ Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1
 [*Back to top*](#xlsxcommand--documentation-corpus)
 
 ## Summary
+A general view about the design of `XlsxCommand` is presented and some of its internals.
 
 ## Directed acyclic graph (DAG) of major external dependencies
 By '*major*' we mean a dependency which provides most of the functionality for a feature.
