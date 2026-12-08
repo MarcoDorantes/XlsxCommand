@@ -9,7 +9,7 @@ BeforeAll {
         $module_name_or_path = ${target_module_path}?.Value
         if(!($module_name_or_path -and (Test-Path $module_name_or_path)))
         {
-            throw "Module not found [$module_name_or_path]"
+            throw "Module path not found [$module_name_or_path]"
         }
     }
     Import-Module $module_name_or_path
