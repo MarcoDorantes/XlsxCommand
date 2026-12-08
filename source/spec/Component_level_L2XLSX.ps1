@@ -1,0 +1,291 @@
+﻿Describe Component-level-L2XLSX -Tag xlsx {
+
+    It l2xlsx {
+        class Entry1{ $Id; $Name; Entry1(){} Entry1($x,$n){ $this.Id=$x; $this.Name=$n }}
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        $aa=@( [Entry1]::new(123,'name1'), [Entry1]::new('xyz','name2') )
+        $aa | Export-WorksheetXlsx $file -DataType 'Number','String' -WarningAction SilentlyContinue -WarningVariable w1
+        Test-Path $file|Should -BeTrue
+        $r=@(Import-WorksheetXlsx $file -WarningAction SilentlyContinue -WarningVariable w2)
+        $OpenXMLwarn="[Cell contents have invalid value 'xyz' for type 'Number'.] at Part: /xl/worksheets/sheet1.xml Path: /x:worksheet[1]/x:sheetData[1]/x:row[3]/x:c[1] Node: DocumentFormat.OpenXml.Spreadsheet.Cell"
+
+        $w1 | Should -Not -BeNullOrEmpty
+        $w1.Count | Should -Be 1
+        $w1[0].GetType().FullName | Should -Be 'System.Management.Automation.WarningRecord'
+        $w1[0].Message | Should -Be $OpenXMLwarn
+        $w2 | Should -Not -BeNullOrEmpty
+        $w2.Count | Should -Be 1
+        $w2[0].GetType().FullName | Should -Be 'System.Management.Automation.WarningRecord'
+        $w2[0].Message | Should -Be $OpenXMLwarn
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Tag{$Name;$ID; Tag($n,$x){$this.Name=$n;$this.ID=$x}}
+        $g=1..5|%{[Tag]::new("name$_",$_)}|group ID
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Group $g
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be '1|2|3|4|5'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name4|name5'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Tag{$Name;$ID; Tag($n,$x){$this.Name=$n;$this.ID=$x}}
+        $tags=1..3|%{[Tag]::new("name$_",$_)}
+        $g1=$tags|group ID
+        $g2=$tags|group Name
+        $gg=@($g1,$g2)
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Group $gg
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be '1|2|3|name1|name2|name3'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name1|name2|name3'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Tag{$Name;$ID; Tag($n,$x){$this.Name=$n;$this.ID=$x}}
+        $tags=1..3|%{[Tag]::new("name$_",$_)}
+        $g1=$tags|group ID
+        $g2=$tags|group Name
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Group $g1,$g2
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be '1|2|3|name1|name2|name3'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name1|name2|name3'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        $Product2Source = @'
+public class Product2
+{
+  public byte Id { get; set; }
+  public decimal Metric { get; set; }
+  public Product2() {Id=128; Metric=0.083299999999999999M;}
+}
+public class Product2B
+{
+  public byte Id { get; set; }
+  public decimal Metric { get; set; }
+}
+'@
+        $module_path = Split-Path (Get-Module XlsxCommand | select -expand Path)
+        $assemblies = @(
+            Join-Path $module_path 'IllyumL2T.Core.dll'
+            Join-Path $module_path 'netstandard.dll'
+        )
+        Add-Type -TypeDefinition $Product2Source -ReferencedAssemblies $assemblies
+        $p=@([Product2]::new())
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        $fil2=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        $p|Export-WorksheetXlsx $file
+        Import-WorksheetXlsx $file -Schema [Product2B]|Export-WorksheetXlsx $fil2
+        $t=Import-WorksheetXlsx $fil2 -Schema [Product2B]
+        $t.GetType().Name | Should -Be 'Product2B'
+        $t.Id | Should -Be 128
+        [decimal]$m = [System.Decimal]::Parse('0.083299999999999999')
+        $t.Metric | Should -Be $m
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+        ls $fil2|rm -Force
+        Test-Path $fil2|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Record1{[char]$Id;[bool]$Flag; Record1(){} Record1($c,$b){$this.Id=$c; $this.Flag=$b}}
+        $r=@([Record1]::new('A',$true),[Record1]::new('z',1))
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        $r|Export-WorksheetXlsx $file
+        $t=Import-WorksheetXlsx $file -Schema [Record1]
+        $t|%{$_.GetType().Name}|sort -Stable|Get-Unique|Should -Be 'Record1'
+        $t[0].Id | Should -Be 'A'
+        $t[1].Id | Should -Be 'z'
+        $t[0].Flag | Should -BeTrue
+        $t[1].Flag | Should -BeTrue
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Tag2{$Name;$ID; Tag2($n,$x){$this.Name=$n;$this.ID=$x}}
+        $tags1=1..3|%{[Tag2]::new("name$_",$_)}
+        $tags2=4..6|%{[Tag2]::new("name$_",$_)}
+        $t1=[System.Management.Automation.OrderedHashtable]::new()
+        $t1.Tags1=$tags1
+        $t1.Tags2=$tags2
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Tabular $t1
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be 'Tags1|Tags2'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name4|name5|name6'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Tag3{$Name;$ID; Tag3($n,$x){$this.Name=$n;$this.ID=$x}}
+        $tags1=1..2|%{[Tag3]::new("name$_",$_)}
+        $tags2=3..4|%{[Tag3]::new("name$_",$_)}
+        $tags3=5..6|%{[Tag3]::new("name$_",$_)}
+        $t1=[System.Management.Automation.OrderedHashtable]::new()
+        $t1.Tags1=$tags1
+        $t1.Tags2=$tags2
+        $t2=[System.Management.Automation.OrderedHashtable]::new()
+        $t2.Tags3=$tags3
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Tabular $t1,$t2
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be 'Tags1|Tags2|Tags3'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name4|name5|name6'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Tag2{$Name;$ID; Tag2($n,$x){$this.Name=$n;$this.ID=$x}}
+        $tags1=1..3|%{[Tag2]::new("name$_",$_)}
+        $tags2=4..6|%{[Tag2]::new("name$_",$_)}
+        $t1=[ordered]@{Tags1=$tags1; Tags2=$tags2}
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Tabular $t1
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be 'Tags1|Tags2'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name4|name5|name6'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Tag3{$Name;$ID; Tag3($n,$x){$this.Name=$n;$this.ID=$x}}
+        $tags1=1..2|%{[Tag3]::new("name$_",$_)}
+        $tags2=3..4|%{[Tag3]::new("name$_",$_)}
+        $tags3=5..6|%{[Tag3]::new("name$_",$_)}
+        $t1=[ordered]@{Tags1=$tags1; Tags2=$tags2}
+        $t2=[ordered]@{Tags3=$tags3}
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Tabular $t1,$t2
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be 'Tags1|Tags2|Tags3'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name4|name5|name6'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        class Tag4{$Name;$ID; Tag4($n,$x){$this.Name=$n;$this.ID=$x}}
+        $tags1=1..2|%{[Tag4]::new("name$_",$_)}
+        $tags2=3..4|%{[Tag4]::new("name$_",$_)}
+        $tags3=5..6|%{[Tag4]::new("name$_",$_)}
+        $t1=[PSCustomObject]@{Tags1=$tags1; Tags2=$tags2}
+        $t2=[PSCustomObject]@{Tags3=$tags3}
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Tabular $t1,$t2
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be 'Tags1|Tags2|Tags3'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name4|name5|name6'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        $tags1=1..2|%{[PSCustomObject]@{Name="name$_"; ID=$_}}
+        $tags2=3..4|%{[PSCustomObject]@{Name="name$_"; ID=$_}}
+        $tags3=5..6|%{[PSCustomObject]@{Name="name$_"; ID=$_}}
+        $t1=[PSCustomObject]@{Tags1=$tags1; Tags2=$tags2}
+        $t2=[PSCustomObject]@{Tags3=$tags3}
+        $file=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        Export-WorksheetXlsx $file -Tabular $t1,$t2
+        $r=Import-WorksheetXlsx $file -TabNames
+        $t=$r|%{Import-WorksheetXlsx $file -TabName $_}
+
+        $r -join '|' | Should -Be 'Tags1|Tags2|Tags3'
+        $t.Name -join '|' | Should -Be 'name1|name2|name3|name4|name5|name6'
+        ls $file|rm -Force
+        Test-Path $file|Should -BeFalse
+    }
+
+    It l2xlsx {
+        $file1=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        $file2=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        $x=1..3|%{@{ID='00{0}' -f $_;N=$_}}
+        $x|Export-WorksheetXlsx $file1
+        $x|Export-WorksheetXlsx $file2 -TryConvertToNumberFoundAsText
+        $r1=Import-WorksheetXlsx $file1 -AsRawCellData|group DataTypeHint|%{"$($_.Count)|$($_.Name)"}|Join-String -Separator ','
+        $r2=Import-WorksheetXlsx $file2 -AsRawCellData|group DataTypeHint|%{"$($_.Count)|$($_.Name)"}|Join-String -Separator ','
+
+        ls $file1|rm -Force
+        Test-Path $file1|Should -BeFalse
+        ls $file2|rm -Force
+        Test-Path $file2|Should -BeFalse
+
+        $r1 | Should -Be '8|String'
+        $r2 | Should -Be '6|Number,2|String'
+    }
+
+    It l2xlsx {
+        $read1_expected = @'
+DataTypeHint DefaultSelected
+------------ ---------------
+String       ID
+String       N
+String       id1
+Number       
+String       id2
+             
+String       id3
+Number       123
+'@
+        $read2_expected = @'
+DataTypeHint DefaultSelected
+------------ ---------------
+String       ID
+String       N
+String       id1
+String       
+String       id2
+             
+String       id3
+Number       123
+'@
+        $file1=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        $file2=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+        $x=@([ordered]@{ID='id1';N=''},[ordered]@{ID='id2';N=$null},[ordered]@{ID='id3';N=123})
+        $x|Export-WorksheetXlsx $file1 -DataType String,Number -WarningAction SilentlyContinue -WarningVariable export_warn
+        $x|Export-WorksheetXlsx $file2 -DataType String,Number -ChangeMissingNumberToStringType
+        $r1=Import-WorksheetXlsx $file1 -AsRawCellData -WarningAction SilentlyContinue -WarningVariable import_warn|ft DataTypeHint,DefaultSelected|Out-String
+        $r2=Import-WorksheetXlsx $file2 -AsRawCellData|ft DataTypeHint,DefaultSelected|Out-String
+
+        ls $file1|rm -Force
+        Test-Path $file1|Should -BeFalse
+        ls $file2|rm -Force
+        Test-Path $file2|Should -BeFalse
+
+        $export_warn -match "Cell contents have invalid value '' for type 'Number'" | Should -BeTrue
+        $import_warn -match "Cell contents have invalid value '' for type 'Number'" | Should -BeTrue
+        $r1.Trim() | Should -Be $read1_expected
+        $r2.Trim() | Should -Be $read2_expected
+    }
+}

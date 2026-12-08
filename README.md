@@ -581,13 +581,16 @@ IdIgnored Name
     - [Summary](#summary-1)
     - [Installation](#installation-1)
         - [Installation prerequisites](#installation-prerequisites-1)
-    - [Component-level executable functional specification](#xlsxcommand--executable-functional-specification)
-    - [Integration-level executable functional specification](#xlsxcommand--executable-functional-specification)
+    - [Component-level executable functional specification](#component-level-executable-functional-specification)
+    - [Integration-level executable functional specification](#integration-level-executable-functional-specification)
 
 [*Back to top*](#xlsxcommand--documentation-corpus)
 
 ## Summary
 The complete set of functional scenarios supported by `XlsxCommand` is conveyed in this executable functional specification — of which the entry point is `XlsxCommand\source\spec\functional_spec.Tests.ps1`.
+The functional scenarios are grouped in two levels:
+- Component-level: self-contained with no other direct dependency than `XlsxCommand` itself.
+- Integration-level: depend on prepared external Excel XLSX Workbook files that must exist for the scenarios to complete.
 
 ## Installation
 ### Installation prerequisites
@@ -607,6 +610,9 @@ pwsh.exe -nop -c "&{ Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests
 ```
 Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1
 ```
+
+## Integration-level executable functional specification
+*(Pending...)*
 
 # XlsxCommand — Programmer's guide (technical specification)
 
