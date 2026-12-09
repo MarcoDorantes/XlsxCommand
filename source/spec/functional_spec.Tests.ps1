@@ -2,6 +2,8 @@
 $ErrorActionPreference = 'Stop'
 
 BeforeAll {
+    . $PSScriptRoot\functional_spec.ps1
+
     $module_name_or_path = 'XlsxCommand'
     $target_module_path = Get-Variable | ? Name -eq 'TARGET_MODULE_IMPORT_PATH'
     if($target_module_path)

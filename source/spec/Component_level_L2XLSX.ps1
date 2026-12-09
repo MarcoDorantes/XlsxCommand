@@ -2,14 +2,10 @@
 
     Context tablist-count {
         BeforeAll {
-            $xlsxfile=Join-Path ([System.IO.Path]::GetTempPath()) ([System.IO.Path]::GetRandomFileName())
+            $xlsxfile = Get-WorkFile
         }
         AfterAll {
-            if(Test-Path $xlsxfile)
-            {
-                ls $xlsxfile|rm -Force
-            }
-            else {Write-Warning "Not found $xlsxfile"}
+            Clean-WorkFile $xlsxfile
         }
         It tablist-count {
             $gg=Get-Process | select -First 3 | select Id,Name | group Id
