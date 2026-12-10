@@ -144,7 +144,8 @@ CPU  : 0
             }
 
             $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessSchema1] -SkipExcelValidator)
-            $row1 = $t | select -first 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $proc1 = $t | select -first 1
+            $row1 = $proc1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $row1_expected = @'
 Name TypeNameOfValue
 ---- ---------------
@@ -152,9 +153,16 @@ Id   System.Int32
 Name System.String
 CPU  System.Nullable`1[[System.Double, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]
 '@
+            $process = $proc1 | fl | Out-String
+            $process_expected = @'
+Id   : 1312
+Name : AggregatorHost
+CPU  :
+'@
             $t | Should -Not -BeNullOrEmpty
             $t.Count | Should -Be 3
             $row1.Trim() | Should -Be $row1_expected
+            $process.Trim() | Should -Be $process_expected
         }
 
         It default-tab-selected-schema-row-N {
@@ -207,6 +215,34 @@ Status  System.String
             $t | Should -Not -BeNullOrEmpty
             $t.Count | Should -Be 1
             $row1.Trim() | Should -Be $row1_expected
+        }
+    }
+
+    Context first-skip-last {
+        BeforeAll {
+            $xlsxfile = Get-WorkFile
+            $count = 10
+            $instances = 1..$count | %{ [PSCustomObject]@{Id = $_; Name = "name$_" } }
+            $instances | Export-WorksheetXlsx $xlsxfile
+        }
+
+        AfterAll {
+            Clean-WorkFile $xlsxfile
+        }
+
+        It first-skip-last {
+            $a = @(Import-WorksheetXlsx $xlsxfile -first 1 -skip ($count-1))
+            $b = @(Import-WorksheetXlsx $xlsxfile -last 1)
+            $comp = Compare-Object $a $b -IncludeEqual -Property Id,Name | group SideIndicator | fl Count,Name | Out-String
+            $comp_expected = @'
+Count : 1
+Name  : ==
+'@
+            $a | Should -Not -BeNullOrEmpty
+            $b | Should -Not -BeNullOrEmpty
+            $a.Count | Should -Be 1
+            $b.Count | Should -Be 1
+            $comp.Trim() | Should -Be $comp_expected
         }
     }
 
