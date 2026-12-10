@@ -77,6 +77,19 @@
             $xlsxfile = "$PSScriptRoot\case\ServicesByStatusAndProcesses.xlsx"
         }
 
+        It default-tab-selected-row-1 {
+            $t = @(Import-WorksheetXlsx $xlsxfile -SkipExcelValidator)
+            $process = $t | select -first 1 | fl | Out-String
+            $process_expected = @'
+Id   : 1312
+Name : AggregatorHost
+CPU  :
+'@
+            $t | Should -Not -BeNullOrEmpty
+            $t.Count | Should -Be 3
+            $process.Trim() | Should -Be $process_expected
+        }
+
         It default-tab-selected-schema-row-1 {
             $t = @(Import-WorksheetXlsx $xlsxfile -SkipExcelValidator)
             $row1 = $t | select -first 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
@@ -93,14 +106,14 @@ CPU  System.Object
         }
 
         It default-tab-selected-schema-row-1 {
-            class ProcessSelection0
+            class ProcessProjection0
             {
                 [int]$Id
                 [string]$Name
                 [System.Nullable[double]]$CPU
             }
 
-            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessSelection0] -SkipExcelValidator)
+            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessProjection0] -SkipExcelValidator)
             $row1 = $t | select -first 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $row1_expected = @'
 Name TypeNameOfValue
@@ -130,16 +143,16 @@ CPU  System.String
         }
 
         It default-tab-selected-schema-row-N {
-            class ProcessSelection1
+            class ProcessProjection1
             {
                 [int]$Id
                 [string]$Name
                 [string]$CPU
             }
 
-            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessSelection1] -SkipExcelValidator)
-            $row1 = $t | select -last 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
-            $row1_expected = @'
+            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessProjection1] -SkipExcelValidator)
+            $rowN = $t | select -last 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $rowN_expected = @'
 Name TypeNameOfValue
 ---- ---------------
 Id   System.Int32
@@ -148,10 +161,10 @@ CPU  System.String
 '@
             $t | Should -Not -BeNullOrEmpty
             $t.Count | Should -Be 3
-            $row1.Trim() | Should -Be $row1_expected
+            $rowN.Trim() | Should -Be $rowN_expected
         }
 
-        It tab-selected-row-1 {
+        It tab-selected-schema-row-1 {
             $t = @(Import-WorksheetXlsx $xlsxfile -TabName 'Running' -first 1 -SkipExcelValidator)
             $row1 = $t | select -first 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $row1_expected = @'
