@@ -70,7 +70,101 @@
             $b = Import-WorksheetXlsx $xlsxfile -TabNames -SkipExcelValidator -WarningAction SilentlyContinue -WarningVariable warn
             $warn | Should -BeNullOrEmpty
         }
+    }
 
+    Context tab-selected {
+        BeforeAll {
+            $xlsxfile = "$PSScriptRoot\case\ServicesByStatusAndProcesses.xlsx"
+        }
+
+        It default-tab-selected-schema-row-1 {
+            $t = @(Import-WorksheetXlsx $xlsxfile -SkipExcelValidator)
+            $row1 = $t | select -first 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.String
+Name System.String
+CPU  System.Object
+'@
+            $t | Should -Not -BeNullOrEmpty
+            $t.Count | Should -Be 3
+            $row1.Trim() | Should -Be $row1_expected
+        }
+
+        It default-tab-selected-schema-row-1 {
+            class ProcessSelection0
+            {
+                [int]$Id
+                [string]$Name
+                [System.Nullable[double]]$CPU
+            }
+
+            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessSelection0] -SkipExcelValidator)
+            $row1 = $t | select -first 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.Int32
+Name System.String
+CPU  System.Nullable`1[[System.Double, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]
+'@
+            $t | Should -Not -BeNullOrEmpty
+            $t.Count | Should -Be 3
+            $row1.Trim() | Should -Be $row1_expected
+        }
+
+        It default-tab-selected-schema-row-N {
+            $t = @(Import-WorksheetXlsx $xlsxfile -SkipExcelValidator)
+            $row1 = $t | select -last 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.String
+Name System.String
+CPU  System.String
+'@
+            $t | Should -Not -BeNullOrEmpty
+            $t.Count | Should -Be 3
+            $row1.Trim() | Should -Be $row1_expected
+        }
+
+        It default-tab-selected-schema-row-N {
+            class ProcessSelection1
+            {
+                [int]$Id
+                [string]$Name
+                [string]$CPU
+            }
+
+            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessSelection1] -SkipExcelValidator)
+            $row1 = $t | select -last 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.Int32
+Name System.String
+CPU  System.String
+'@
+            $t | Should -Not -BeNullOrEmpty
+            $t.Count | Should -Be 3
+            $row1.Trim() | Should -Be $row1_expected
+        }
+
+        It tab-selected-row-1 {
+            $t = @(Import-WorksheetXlsx $xlsxfile -TabName 'Running' -first 1 -SkipExcelValidator)
+            $row1 = $t | select -first 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $row1_expected = @'
+Name    TypeNameOfValue
+----    ---------------
+Service System.String
+Type    System.String
+Status  System.String
+'@
+            $t | Should -Not -BeNullOrEmpty
+            $t.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+        }
     }
 
     It l2xlsx {
