@@ -221,8 +221,9 @@ Status  System.String
     Context first-skip-last {
         BeforeAll {
             $xlsxfile = Get-WorkFile
-            $count = 10
-            $instances = 1..$count | %{ [PSCustomObject]@{Id = $_; Name = "name$_" } }
+            $total_count = 10
+            $tabname = [System.IO.Path]::GetFileNameWithoutExtension($xlsxfile)
+            $instances = 1..$total_count | %{ [PSCustomObject]@{Id = $_; Name = "name$_" } }
             $instances | Export-WorksheetXlsx $xlsxfile
         }
 
@@ -230,8 +231,12 @@ Status  System.String
             Clean-WorkFile $xlsxfile
         }
 
+        It first-last-validation {
+            { Import-WorksheetXlsx $xlsxfile -first 1 -last 1 } | Should -Throw 'The parameters First and Last cannot be used together. Please specify only one parameter.'
+        }
+
         It first-skip-last {
-            $a = @(Import-WorksheetXlsx $xlsxfile -first 1 -skip ($count-1))
+            $a = @(Import-WorksheetXlsx $xlsxfile -first 1 -skip ($total_count-1))
             $b = @(Import-WorksheetXlsx $xlsxfile -last 1)
             $comp = Compare-Object $a $b -IncludeEqual -Property Id,Name | group SideIndicator | fl Count,Name | Out-String
             $comp_expected = @'
@@ -243,6 +248,118 @@ Name  : ==
             $a.Count | Should -Be 1
             $b.Count | Should -Be 1
             $comp.Trim() | Should -Be $comp_expected
+        }
+
+        It first-skip {
+            $b = @(Import-WorksheetXlsx $xlsxfile -first 1 -skip $total_count)
+            $b | Should -BeNullOrEmpty
+            $b.Count | Should -Be 0
+        }
+
+        It 'Skip and Last as Select-Object' {
+            $a = @(Import-WorksheetXlsx $xlsxfile -last 2 -skip ($total_count-1))
+            $b = @(Import-WorksheetXlsx $xlsxfile | select -last 2 -skip ($total_count-1))
+            $comparison = Compare-Object $a $b -IncludeEqual -Property Id,Name
+            $comp = $comparison | group SideIndicator | fl Count,Name | Out-String
+            $comp_expected = @'
+Count : 1
+Name  : ==
+'@
+            $a | Should -Not -BeNullOrEmpty
+            $b | Should -Not -BeNullOrEmpty
+            $a.Count | Should -Be 1
+            $b.Count | Should -Be 1
+            $comp.Trim() | Should -Be $comp_expected
+            '{0} {1}' -f $comparison.Id,$comparison.Name | Should -Be '1 name1'
+        }
+
+        It first-1 {
+            $b = @(Import-WorksheetXlsx $xlsxfile -TabName $tabname -first 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | ft | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.String
+Name System.String
+'@
+            $instance_expected = @'
+Id Name
+-- ----
+1  name1
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It last-1-skip-1 {
+            $b = @(Import-WorksheetXlsx $xlsxfile -last 1 -skip 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | ft | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.String
+Name System.String
+'@
+            $instance_expected = @'
+Id Name
+-- ----
+9  name9
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It first-2-skip-2 {
+            $b = @(Import-WorksheetXlsx $xlsxfile -first 2 -skip 2)
+            $instance = $b | fl Id,Name | Out-String
+            $instance_expected = @'
+Id   : 3
+Name : name3
+
+Id   : 4
+Name : name4
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 2
+            $instance.Trim() | Should -Be $instance_expected
+        }
+    }
+
+    Context Header {
+        BeforeAll {
+            $xlsxfile = Get-WorkFile
+            $instances = 1..10 | %{ [PSCustomObject]@{Id = $_; Name = "name$_" } }
+            $instances | Export-WorksheetXlsx $xlsxfile
+        }
+
+        AfterAll {
+            Clean-WorkFile $xlsxfile
+        }
+
+        It first-1-and-header {
+            $b = @(Import-WorksheetXlsx $xlsxfile -Header 'U','D' -first 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+U    System.String
+D    System.String
+'@
+            $instance_expected = @'
+U : Id
+D : Name
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
         }
     }
 
