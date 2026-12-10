@@ -106,14 +106,44 @@ CPU  System.Object
         }
 
         It default-tab-selected-schema-row-1 {
-            class ProcessProjection0
+            class ProcessSchema0
+            {
+                [int]$Id
+                [string]$Name
+                [double]$CPU
+            }
+
+            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessSchema0] -SkipExcelValidator)
+            $proc1 = $t | select -first 1
+            $row1 = $proc1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.Int32
+Name System.String
+CPU  System.Double
+'@
+            $process = $proc1 | fl | Out-String
+            $process_expected = @'
+Id   : 1312
+Name : AggregatorHost
+CPU  : 0
+'@
+            $t | Should -Not -BeNullOrEmpty
+            $t.Count | Should -Be 3
+            $row1.Trim() | Should -Be $row1_expected
+            $process.Trim() | Should -Be $process_expected
+        }
+
+        It default-tab-selected-schema-row-1 {
+            class ProcessSchema1
             {
                 [int]$Id
                 [string]$Name
                 [System.Nullable[double]]$CPU
             }
 
-            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessProjection0] -SkipExcelValidator)
+            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessSchema1] -SkipExcelValidator)
             $row1 = $t | select -first 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $row1_expected = @'
 Name TypeNameOfValue
@@ -143,14 +173,14 @@ CPU  System.String
         }
 
         It default-tab-selected-schema-row-N {
-            class ProcessProjection1
+            class ProcessSchema2
             {
                 [int]$Id
                 [string]$Name
                 [string]$CPU
             }
 
-            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessProjection1] -SkipExcelValidator)
+            $t = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessSchema2] -SkipExcelValidator)
             $rowN = $t | select -last 1 | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $rowN_expected = @'
 Name TypeNameOfValue
