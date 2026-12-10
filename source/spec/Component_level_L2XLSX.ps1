@@ -1,22 +1,76 @@
 ﻿Describe Component-level-L2XLSX -Tag xlsx {
 
-    Context tablist-count {
+    Context tab-names {
         BeforeAll {
             $xlsxfile = Get-WorkFile
+            $g = Get-Process | select -First 3 | select Id,Name | group Id
+            Export-WorksheetXlsx $xlsxfile -Group $g
         }
+
         AfterAll {
             Clean-WorkFile $xlsxfile
         }
+
+        It tab-default {
+            $t = Import-WorksheetXlsx $xlsxfile
+            $t | Should -Not -BeNullOrEmpty
+        }
+
         It tablist-count {
-            $gg=Get-Process | select -First 3 | select Id,Name | group Id
-            $expected_names=$gg.Name -join '|'
-            Export-WorksheetXlsx $xlsxfile -Group $gg
+            $expected_names = $g.Name -join '|'
 
             $t = @(Import-WorksheetXlsx $xlsxfile -TabNames)
             $t | Should -Not -BeNullOrEmpty
             $t.Count | Should -Be 3
             $t -join '|' | Should -Be $expected_names
         }
+
+        It tablist-foreach {
+            $expected_names = $g.Name -join '|'
+
+            $t = Import-WorksheetXlsx $xlsxfile -TabNames | %{$_}
+            $t -join '|'| Should -Be $expected_names
+        }
+
+        It tablist-where {
+            $expected_count = $g.Length
+
+            $t = Import-WorksheetXlsx $xlsxfile -TabNames | ?{$_.Length -gt 0}
+            $t | Should -Not -BeNullOrEmpty
+            ($t|measure).Count | Should -Be $expected_count
+            @($t).Count | Should -Be $expected_count
+        }
+
+        It tablist-selected {
+            $t = @(Import-WorksheetXlsx $xlsxfile -TabNames | select -First 2)
+            $t | Should -Not -BeNullOrEmpty
+            $t | %{$_.GetType().FullName} | sort | Get-Unique | Should -Be 'System.String'
+            ($t|measure).Count | Should -Be 2
+            $t.Count | Should -Be 2
+        }
+    }
+
+    Context XLSX-validation {
+        BeforeAll {
+            $xlsxfile = "$PSScriptRoot\case\ServicesByStatusAndProcesses.xlsx"
+        }
+
+        It validation-warning {
+            $expected_warn = @"
+[The attribute 'rgb' has invalid value 'FFFF00'. The actual length according to data type 'hexBinary' is not equal to the specified length. The expected length is 4.] at Part: /xl/styles.xml Path: /x:styleSheet[1]/x:fills[1]/x:fill[2]/x:patternFill[1]/x:fgColor[1] Node: DocumentFormat.OpenXml.Spreadsheet.ForegroundColor
+"@
+            $b = Import-WorksheetXlsx $xlsxfile -TabNames -WarningAction SilentlyContinue -WarningVariable warn
+            $warn | Should -Not -BeNullOrEmpty
+            $warn.Count | Should -Be 1
+            $warn[0].GetType().FullName | Should -Be 'System.Management.Automation.WarningRecord'
+            $warn[0].Message | Should -Be $expected_warn
+        }
+
+        It validation-warning-suppressed {
+            $b = Import-WorksheetXlsx $xlsxfile -TabNames -SkipExcelValidator -WarningAction SilentlyContinue -WarningVariable warn
+            $warn | Should -BeNullOrEmpty
+        }
+
     }
 
     It l2xlsx {
