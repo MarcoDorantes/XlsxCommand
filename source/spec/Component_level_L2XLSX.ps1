@@ -342,6 +342,42 @@ Name : name4
             Clean-WorkFile $xlsxfile
         }
 
+        It header-schema {
+            class T1 { [string]$H1 }
+            { Import-WorksheetXlsx $xlsxfile -Header 'A' -Schema [T1] } | Should -Not -Throw 'The parameters Header and Schema cannot be used together. Please specify only one parameter.'
+        }
+
+        It header-schema {
+            class T2 { [string]$H1 }
+            { Import-WorksheetXlsx $xlsxfile -Header @() -Schema [T2] } | Should -Not -Throw 'The parameters Header and Schema cannot be used together. Please specify only one parameter.'
+        }
+
+        It header-schema {
+            class T3 { [int]$C1 }
+            $instances = @(Import-WorksheetXlsx $xlsxfile -Schema [T3] -first 3)
+            $table = @'
+C1
+--
+ 1
+ 2
+ 3
+'@
+            ($instances|ft|Out-String).Trim() | Should -Be $table
+        }
+
+    It header-schema {
+        class E4 { [string]$C1 }
+        $instances = @(Import-WorksheetXlsx $xlsxfile -Header @() -Schema [E4] -first 3)
+        $all = @'
+C1
+--
+Id
+1
+2
+'@
+        ($instances|ft|Out-String).Trim() | Should -Be $all
+    }
+
         It first-1-and-header {
             $b = @(Import-WorksheetXlsx $xlsxfile -Header 'U','D' -first 1)
             $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
