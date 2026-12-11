@@ -588,9 +588,10 @@ IdIgnored Name
 
 ## Summary
 The complete set of functional scenarios supported by `XlsxCommand` is conveyed in this executable functional specification — of which the entry point is `XlsxCommand\source\spec\functional_spec.Tests.ps1`.
+
 The functional scenarios are grouped in two levels:
-- Component-level: self-contained with no other direct dependency than `XlsxCommand` itself.
-- Integration-level: depend on prepared external Excel XLSX Workbook files that must exist for the scenarios to complete.
+- Component-level: self-contained with no direct or fixed external file dependencies other than `XlsxCommand` itself.
+- Integration-level: depend on prepared external Excel XLSX Workbook fixed files that must exist for the scenarios to complete.
 
 ## Installation
 ### Installation prerequisites
@@ -598,21 +599,16 @@ These executable functional scenarios have been specified on the following runti
 1. [`XlsxCommand` (see installation prerequisites)](#installation-prerequisites)
 2. [Pester 6.3.0](https://pester.dev/docs/introduction/installation)
 
-## Component-level executable functional specification
-
-### Direct CLI execution from outside PowerShell
+## Direct CLI execution from outside PowerShell
 
 ```
 pwsh.exe -nop -c "&{ Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1 }"
 ```
 
-### Direct CLI execution inside a PowerShell session
+## Direct CLI execution inside a PowerShell session
 ```
 Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1
 ```
-
-## Integration-level executable functional specification
-*(Pending...)*
 
 # XlsxCommand — Programmer's guide (technical specification)
 

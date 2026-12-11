@@ -18,3 +18,4 @@ BeforeAll {
 }
 
 . $PSScriptRoot\Component_level_L2XLSX.ps1
+. $PSScriptRoot\Integration_level_L2XLSX.ps1
