@@ -581,8 +581,8 @@ IdIgnored Name
     - [Summary](#summary-1)
     - [Installation](#installation-1)
         - [Installation prerequisites](#installation-prerequisites-1)
-    - [Component-level executable functional specification](#component-level-executable-functional-specification)
-    - [Integration-level executable functional specification](#integration-level-executable-functional-specification)
+    - [Direct CLI execution from outside PowerShell](#direct-cli-execution-from-outside-powershell)
+    - [Direct CLI execution inside a PowerShell session](#direct-cli-execution-inside-a-powershell-session)
 
 [*Back to top*](#xlsxcommand--documentation-corpus)
 
