@@ -197,18 +197,18 @@ C1
             ($instances|ft|Out-String).Trim() | Should -Be $table
         }
 
-    It header-schema {
-        class E4 { [string]$C1 }
-        $instances = @(Import-WorksheetXlsx $xlsxfile -Header @() -Schema [E4] -first 3)
-        $all = @'
+        It header-schema {
+            class E4 { [string]$C1 }
+            $instances = @(Import-WorksheetXlsx $xlsxfile -Header @() -Schema [E4] -first 3)
+            $all = @'
 C1
 --
 Id
 1
 2
 '@
-        ($instances|ft|Out-String).Trim() | Should -Be $all
-    }
+            ($instances|ft|Out-String).Trim() | Should -Be $all
+        }
 
         It first-1-and-header {
             $b = @(Import-WorksheetXlsx $xlsxfile -Header 'U','D' -first 1)
@@ -229,6 +229,59 @@ D : Name
             $row1.Trim() | Should -Be $row1_expected
             $instance.Trim() | Should -Be $instance_expected
         }
+
+        It skip-1-last-1-and-header {
+            $b = @(Import-WorksheetXlsx $xlsxfile -Header 'U','D' -skip 1 -last 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+U    System.String
+D    System.String
+'@
+            $instance_expected = @'
+U : 9
+D : name9
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It extra-headers {
+            $b = @(Import-WorksheetXlsx $xlsxfile -Header 'U','D','X','Y','Z','A','B','C' -first 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+U    System.String
+D    System.String
+X    System.Object
+Y    System.Object
+Z    System.Object
+A    System.Object
+B    System.Object
+C    System.Object
+'@
+            $instance_expected = @'
+U : Id
+D : Name
+X : 
+Y : 
+Z : 
+A : 
+B : 
+C :
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
     }
 
     It l2xlsx {
