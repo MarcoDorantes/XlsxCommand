@@ -167,4 +167,33 @@ Status  System.String
             $row1.Trim() | Should -Be $row1_expected
         }
     }
+
+    Context Header {
+        BeforeAll {
+            $xlsxfile = "$PSScriptRoot\case\1or1rk2o.xlsx"
+        }
+
+        It headcount-mismatch {
+            $b = @(Import-WorksheetXlsx $xlsxfile)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+E1   System.String
+E2   System.Object
+E3   System.String
+'@
+            $instance_expected = @'
+E1 : A
+E2 : 
+E3 : C
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+    }
 }

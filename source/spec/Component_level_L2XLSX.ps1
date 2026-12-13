@@ -281,7 +281,6 @@ C :
             $row1.Trim() | Should -Be $row1_expected
             $instance.Trim() | Should -Be $instance_expected
         }
-
     }
 
     It l2xlsx {
