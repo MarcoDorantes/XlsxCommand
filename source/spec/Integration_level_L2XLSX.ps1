@@ -267,5 +267,80 @@ E4 :
             $row1.Trim() | Should -Be $row1_expected
             $instance.Trim() | Should -Be $instance_expected
         }
+
+        It headcount-mismatch {
+            $b = @(Import-WorksheetXlsx $xlsxfile2 -Header 'W','X','Y','Z' -last 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+W    System.String
+X    System.Object
+Y    System.String
+Z    System.Object
+'@
+            $instance_expected = @'
+W : A
+X : 
+Y : C
+Z :
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+    }
+
+    Context type-based {
+        BeforeAll {
+            $xlsxfile = "$PSScriptRoot\case\Historic-HashID-Utilization.xlsx"
+        }
+
+        It default-type {
+            $b = @(Import-WorksheetXlsx $xlsxfile -first 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instace = $b | fl | Out-String
+            $row1_expected = @'
+Name   TypeNameOfValue
+----   ---------------
+Date   System.String
+HashID System.String
+Count  System.String
+'@
+            $instace_expected = @'
+Date   : 45188
+HashID : 0
+Count  : 8
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instace.Trim() | Should -Be $instace_expected
+        }
+
+        It l2xlsx {
+            class HashCount{[DateTime]$Date;[System.Byte]$HashID;[System.UInt64]$Count}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [HashCount] -first 1 -skip 2)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name   TypeNameOfValue
+----   ---------------
+Date   System.DateTime
+HashID System.Byte
+Count  System.UInt64
+'@
+            $instance_expected = @'
+Date   : 9/19/2023 12:00:00 AM
+HashID : 13
+Count  : 12
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
     }
 }
