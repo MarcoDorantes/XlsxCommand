@@ -293,7 +293,7 @@ Z :
         }
     }
 
-    Context type-based {
+    Context schema-based {
         BeforeAll {
             $xlsxfile = "$PSScriptRoot\case\Historic-HashID-Utilization.xlsx"
         }
@@ -320,7 +320,7 @@ Count  : 8
             $instace.Trim() | Should -Be $instace_expected
         }
 
-        It type {
+        It schema {
             class HashCount{[DateTime]$Date;[System.Byte]$HashID;[System.UInt64]$Count}
             $b = @(Import-WorksheetXlsx $xlsxfile -Schema [HashCount] -first 1 -skip 2)
             $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
@@ -387,6 +387,179 @@ Count  : 12
             $b.Count | Should -Be 1
             $row1.Trim() | Should -Be $row1_expected
             $instance.Trim() | Should -Be $instance_expected
+        }
+    }
+
+    Context schema-based {
+        BeforeAll {
+            $xlsxfile = "$PSScriptRoot\case\ServicesByStatusAndProcesses.xlsx"
+        }
+
+        It schema {
+            class ProcessView1{[int]$Id;[string]$Name;[string]$CPU}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessView1] -skip 2 -SkipExcelValidator)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.Int32
+Name System.String
+CPU  System.String
+'@
+            $instance_expected = @'
+Id   : 13028
+Name : audiodg
+CPU  : 2.71875
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It schema {
+            class ProcessView2{[int]$Id;[string]$Name;[int]$CPU}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessView2] -skip 2 -WarningAction SilentlyContinue -WarningVariable w -SkipExcelValidator)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.Int32
+Name System.String
+CPU  System.Int32
+'@
+            $instance_expected = @'
+Id   : 13028
+Name : audiodg
+CPU  : 0
+'@
+            $w | Should -Not -BeNullOrEmpty
+            $w.Count | Should -Be 1
+            $w[0].GetType().FullName | Should -Be 'System.Management.Automation.WarningRecord'
+            $w[0].Message | Should -Be 'CPU: Unparsable System.Int32 >>> 2.71875'
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It schema {
+            class ProcessView3{[int]$Id;[string]$Name;[System.Nullable[double]]$CPU}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessView3] -skip 1 -first 1 -SkipExcelValidator)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.Int32
+Name System.String
+CPU  System.Nullable`1[[System.Double, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]
+'@
+            $instance_expected = @'
+Id   : 2660
+Name : AppHelperCap
+CPU  :
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It schema {
+            $ProcessView4Source = @'
+public class ProcessView4
+{
+    public int Id { get; set; }
+
+    public string Name { get; set; }
+
+    [IllyumL2T.Core.ParseBehavior(NumberStyle = System.Globalization.NumberStyles.Number)]
+    public double CPU { get; set; }
+}
+'@
+            $module_path = Split-Path (Get-Module XlsxCommand | select -expand Path)
+            $assemblies = @(
+                Join-Path $module_path 'IllyumL2T.Core.dll'
+                Join-Path $module_path 'netstandard.dll'
+            )
+            Add-Type -TypeDefinition $ProcessView4Source -ReferencedAssemblies $assemblies
+            $p = Import-WorksheetXlsx $xlsxfile -Last 3 -Schema [ProcessView4] -SkipExcelValidator
+            $row1 = $p | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $proc = $p | ft | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.Int32
+Name System.String
+CPU  System.Double
+Id   System.Int32
+Name System.String
+CPU  System.Double
+Id   System.Int32
+Name System.String
+CPU  System.Double
+'@
+            $proc_expected = @'
+Id Name            CPU
+   -- ----            ---
+ 1312 AggregatorHost 0.00
+ 2660 AppHelperCap   0.00
+13028 audiodg        2.72
+'@
+            $p | Should -Not -BeNullOrEmpty
+            $p.Count | Should -Be 3
+            $row1.Trim() | Should -Be $row1_expected
+            $proc.Trim() | Should -Be $proc_expected
+        }
+
+        It schema {
+            $ProcessView5Source = @'
+public class ProcessView5
+{
+  public int Id { get; set; }
+
+  public string Name { get; set; }
+
+  [IllyumL2T.Core.ParseBehavior(NumberStyle = System.Globalization.NumberStyles.Number)]
+  public double? CPU { get; set; }
+}
+'@
+            $module_path = Split-Path (Get-Module XlsxCommand | select -expand Path)
+            $assemblies = @(
+                Join-Path $module_path 'IllyumL2T.Core.dll'
+                Join-Path $module_path 'netstandard.dll'
+            )
+            Add-Type -TypeDefinition $ProcessView5Source -ReferencedAssemblies $assemblies
+            $p = Import-WorksheetXlsx $xlsxfile -Last 3 -Schema [ProcessView5] -SkipExcelValidator
+            $row1 = $p | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $proc = $p | ft | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+Id   System.Int32
+Name System.String
+CPU  System.Nullable`1[[System.Double, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]
+Id   System.Int32
+Name System.String
+CPU  System.Nullable`1[[System.Double, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]
+Id   System.Int32
+Name System.String
+CPU  System.Nullable`1[[System.Double, System.Private.CoreLib, Version=11.0.0.0, Culture=neutral, PublicKeyToken=7cec85d7bea7798e]]
+'@
+            $proc_expected = @'
+Id Name           CPU
+   -- ----           ---
+ 1312 AggregatorHost 
+ 2660 AppHelperCap   
+13028 audiodg        2.72
+'@
+            $p | Should -Not -BeNullOrEmpty
+            $p.Count | Should -Be 3
+            $row1.Trim() | Should -Be $row1_expected
+            $proc.Trim() | Should -Be $proc_expected
         }
     }
 }
