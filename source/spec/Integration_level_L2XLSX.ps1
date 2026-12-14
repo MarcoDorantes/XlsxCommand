@@ -171,6 +171,7 @@ Status  System.String
     Context Header {
         BeforeAll {
             $xlsxfile = "$PSScriptRoot\case\1or1rk2o.xlsx"
+            $xlsxfile2 = "$PSScriptRoot\case\2xxhjmle.xlsx"
         }
 
         It headcount-mismatch {
@@ -195,5 +196,76 @@ E3 : C
             $instance.Trim() | Should -Be $instance_expected
         }
 
+        It headcount-mismatch {
+            $b = @(Import-WorksheetXlsx $xlsxfile -Header 'W','X','Y','Z' -first 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+W    System.String
+X    System.String
+Y    System.String
+Z    System.Object
+'@
+            $instance_expected = @'
+W : E1
+X : E2
+Y : E3
+Z :
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It headcount-mismatch {
+            $b = @(Import-WorksheetXlsx $xlsxfile -Header 'W','X','Y','Z' -last 1)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+W    System.String
+X    System.Object
+Y    System.String
+Z    System.String
+'@
+            $instance_expected = @'
+W : A
+X : 
+Y : C
+Z : D
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It headcount-mismatch {
+            $b = @(Import-WorksheetXlsx $xlsxfile2)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name TypeNameOfValue
+---- ---------------
+E1   System.String
+E2   System.Object
+E3   System.String
+E4   System.Object
+'@
+            $instance_expected = @'
+E1 : A
+E2 : 
+E3 : C
+E4 :
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
     }
 }
