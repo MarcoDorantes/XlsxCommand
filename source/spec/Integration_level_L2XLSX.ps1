@@ -320,7 +320,7 @@ Count  : 8
             $instace.Trim() | Should -Be $instace_expected
         }
 
-        It l2xlsx {
+        It type {
             class HashCount{[DateTime]$Date;[System.Byte]$HashID;[System.UInt64]$Count}
             $b = @(Import-WorksheetXlsx $xlsxfile -Schema [HashCount] -first 1 -skip 2)
             $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
@@ -334,6 +334,52 @@ Count  System.UInt64
 '@
             $instance_expected = @'
 Date   : 9/19/2023 12:00:00 AM
+HashID : 13
+Count  : 12
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It ignore-property-type {
+            class HashCount{[DateTime]$Date;[System.ComponentModel.DataAnnotations.Schema.NotMapped()][System.Byte]$HashID;[System.UInt64]$Count}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [HashCount] -first 1 -skip 2)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name   TypeNameOfValue
+----   ---------------
+Date   System.DateTime
+HashID System.Byte
+Count  System.UInt64
+'@
+            $instance_expected = @'
+Date   : 9/19/2023 12:00:00 AM
+HashID : 0
+Count  : 12
+'@
+            $b | Should -Not -BeNullOrEmpty
+            $b.Count | Should -Be 1
+            $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+
+        It ignore-property-type {
+            class HashCount{[System.ComponentModel.DataAnnotations.Schema.NotMapped()][DateTime]$Date;[System.Byte]$HashID;[System.UInt64]$Count}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [HashCount] -first 1 -skip 2)
+            $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
+            $instance = $b | fl | Out-String
+            $row1_expected = @'
+Name   TypeNameOfValue
+----   ---------------
+Date   System.DateTime
+HashID System.Byte
+Count  System.UInt64
+'@
+            $instance_expected = @'
+Date   : 1/1/0001 12:00:00 AM
 HashID : 13
 Count  : 12
 '@
