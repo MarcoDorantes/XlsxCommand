@@ -591,7 +591,7 @@ The complete set of functional scenarios supported by `XlsxCommand` is conveyed 
 
 The functional scenarios are grouped in two levels:
 - Component-level: self-contained with no direct or fixed external file dependencies other than `XlsxCommand` itself.
-- Integration-level: depend on prepared external Excel XLSX Workbook fixed files that must exist for the scenarios to complete.
+- Integration-level: there is a fixed set of prepared external Excel XLSX Workbook files that must exist for the scenarios to complete.
 
 ## Installation
 ### Installation prerequisites
