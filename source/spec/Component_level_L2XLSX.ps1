@@ -166,7 +166,7 @@ Name : name4
     Context Header {
         BeforeAll {
             $xlsxfile = Get-WorkFile
-            $instances = 1..10 | %{ [PSCustomObject]@{Id = $_; Name = "name$_" } }
+            $instances = 1..10 | %{ [PSCustomObject]@{ Id = $_; Name = "name$_" } }
             $instances | Export-WorksheetXlsx $xlsxfile
         }
 
@@ -279,6 +279,32 @@ C :
             $b | Should -Not -BeNullOrEmpty
             $b.Count | Should -Be 1
             $row1.Trim() | Should -Be $row1_expected
+            $instance.Trim() | Should -Be $instance_expected
+        }
+    }
+
+    Context schema-based {
+        BeforeAll {
+            $xlsxfile = Get-WorkFile
+            $instances = 1..3 | %{ [PSCustomObject]@{ Id=$_; Number=$_ % 2 -eq 0 ? $_ : '' } }
+            $instances | Export-WorksheetXlsx $xlsxfile
+        }
+
+        It unparsable-number {
+            class Index
+            {
+                [int]$Id
+                [double]$Rate
+            }
+            $instance_expected = @'
+Id   : 1
+Rate : 0
+'@
+            $instance = Import-WorksheetXlsx $xlsxfile -Schema [Index] -First 1 -WarningAction SilentlyContinue -WarningVariable warn | fl | Out-String
+            $warn | Should -Not -BeNullOrEmpty
+            $warn.Count | Should -Be 1
+            $warn[0].GetType().FullName | Should -Be 'System.Management.Automation.WarningRecord'
+            $warn[0].Message | Should -Be 'Rate: Unparsable System.Double >>> '
             $instance.Trim() | Should -Be $instance_expected
         }
     }

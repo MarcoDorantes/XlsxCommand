@@ -396,8 +396,8 @@ Count  : 12
         }
 
         It schema {
-            class ProcessView1{[int]$Id;[string]$Name;[string]$CPU}
-            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessView1] -skip 2 -SkipExcelValidator)
+            class ProcessState1{[int]$Id;[string]$Name;[string]$CPU}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessState1] -skip 2 -SkipExcelValidator)
             $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $instance = $b | fl | Out-String
             $row1_expected = @'
@@ -419,8 +419,8 @@ CPU  : 2.71875
         }
 
         It schema {
-            class ProcessView2{[int]$Id;[string]$Name;[int]$CPU}
-            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessView2] -skip 2 -WarningAction SilentlyContinue -WarningVariable w -SkipExcelValidator)
+            class ProcessState2{[int]$Id;[string]$Name;[int]$CPU}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessState2] -skip 2 -WarningAction SilentlyContinue -WarningVariable w -SkipExcelValidator)
             $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $instance = $b | fl | Out-String
             $row1_expected = @'
@@ -446,8 +446,8 @@ CPU  : 0
         }
 
         It schema {
-            class ProcessView3{[int]$Id;[string]$Name;[System.Nullable[double]]$CPU}
-            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessView3] -skip 1 -first 1 -SkipExcelValidator)
+            class ProcessState3{[int]$Id;[string]$Name;[System.Nullable[double]]$CPU}
+            $b = @(Import-WorksheetXlsx $xlsxfile -Schema [ProcessState3] -skip 1 -first 1 -SkipExcelValidator)
             $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $instance = $b | fl | Out-String
             $row1_expected = @'
@@ -469,8 +469,8 @@ CPU  :
         }
 
         It schema {
-            $ProcessView4Source = @'
-public class ProcessView4
+            $ProcessState4Source = @'
+public class ProcessState4
 {
     public int Id { get; set; }
 
@@ -485,8 +485,8 @@ public class ProcessView4
                 Join-Path $module_path 'IllyumL2T.Core.dll'
                 Join-Path $module_path 'netstandard.dll'
             )
-            Add-Type -TypeDefinition $ProcessView4Source -ReferencedAssemblies $assemblies
-            $p = Import-WorksheetXlsx $xlsxfile -Last 3 -Schema [ProcessView4] -SkipExcelValidator
+            Add-Type -TypeDefinition $ProcessState4Source -ReferencedAssemblies $assemblies
+            $p = Import-WorksheetXlsx $xlsxfile -Last 3 -Schema [ProcessState4] -SkipExcelValidator
             $row1 = $p | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $proc = $p | ft | Out-String
             $row1_expected = @'
@@ -516,8 +516,8 @@ Id Name            CPU
         }
 
         It schema {
-            $ProcessView5Source = @'
-public class ProcessView5
+            $ProcessState5Source = @'
+public class ProcessState5
 {
   public int Id { get; set; }
 
@@ -532,8 +532,8 @@ public class ProcessView5
                 Join-Path $module_path 'IllyumL2T.Core.dll'
                 Join-Path $module_path 'netstandard.dll'
             )
-            Add-Type -TypeDefinition $ProcessView5Source -ReferencedAssemblies $assemblies
-            $p = Import-WorksheetXlsx $xlsxfile -Last 3 -Schema [ProcessView5] -SkipExcelValidator
+            Add-Type -TypeDefinition $ProcessState5Source -ReferencedAssemblies $assemblies
+            $p = Import-WorksheetXlsx $xlsxfile -Last 3 -Schema [ProcessState5] -SkipExcelValidator
             $row1 = $p | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $proc = $p | ft | Out-String
             $row1_expected = @'
