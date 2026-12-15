@@ -171,7 +171,6 @@ Status  System.String
     Context Header {
         BeforeAll {
             $xlsxfile = "$PSScriptRoot\case\1or1rk2o.xlsx"
-            $xlsxfile2 = "$PSScriptRoot\case\2xxhjmle.xlsx"
         }
 
         It headcount-mismatch {
@@ -243,9 +242,15 @@ Z : D
             $row1.Trim() | Should -Be $row1_expected
             $instance.Trim() | Should -Be $instance_expected
         }
+    }
+
+    Context Header {
+        BeforeAll {
+            $xlsxfile = "$PSScriptRoot\case\2xxhjmle.xlsx"
+        }
 
         It headcount-mismatch {
-            $b = @(Import-WorksheetXlsx $xlsxfile2)
+            $b = @(Import-WorksheetXlsx $xlsxfile)
             $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $instance = $b | fl | Out-String
             $row1_expected = @'
@@ -269,7 +274,7 @@ E4 :
         }
 
         It headcount-mismatch {
-            $b = @(Import-WorksheetXlsx $xlsxfile2 -Header 'W','X','Y','Z' -last 1)
+            $b = @(Import-WorksheetXlsx $xlsxfile -Header 'W','X','Y','Z' -last 1)
             $row1 = $b | %{$_.PSObject.Properties} | ft Name,TypeNameOfValue | Out-String
             $instance = $b | fl | Out-String
             $row1_expected = @'
@@ -290,6 +295,58 @@ Z :
             $b.Count | Should -Be 1
             $row1.Trim() | Should -Be $row1_expected
             $instance.Trim() | Should -Be $instance_expected
+        }
+    }
+
+    Context Header {
+        BeforeAll {
+            $xlsxfile = "$PSScriptRoot\case\ProductCatalog.xlsx"
+        }
+
+        It skip-non-header {
+            $p = Import-WorksheetXlsx $xlsxfile -First 1
+            $prod = $p | fl | Out-String
+            $prod_expected = @'
+Code        : 1
+Description : PRODUCT1
+Lastcost    : 90.26
+Averagecost : 90.26
+Optimal     : 6
+Netrevenue  : 2
+Balance     : 6
+Requested   : 0
+Torequest   : 
+Supplier    : 
+Frontprice  : 90.26
+Supplierid  : 0
+'@
+            $p | Should -Not -BeNullOrEmpty
+            $p.Count | Should -Be 1
+            $prod.Trim() | Should -Be $prod_expected
+        }
+
+        It show-non-header {
+            $p = Import-WorksheetXlsx $xlsxfile -First 1 -UseDefaultNameForUnspecifiedHeader -WarningAction SilentlyContinue -WarningVariable warn
+            $prod = $p | fl | Out-String
+            $prod_expected = @'
+H1          : 
+Code        : 1
+Description : PRODUCT1
+Lastcost    : 90.26
+Averagecost : 90.26
+Optimal     : 6
+Netrevenue  : 2
+Balance     : 6
+Requested   : 0
+Torequest   : 
+Supplier    : 
+Frontprice  : 90.26
+Supplierid  : 0
+'@
+            $p | Should -Not -BeNullOrEmpty
+            $p.Count | Should -Be 1
+            $prod.Trim() | Should -Be $prod_expected
+            $warn -match 'One or more headers were not specified. Default names starting with "H" have been used in place of any missing headers.' | Should -BeTrue
         }
     }
 
