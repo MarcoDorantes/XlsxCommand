@@ -603,11 +603,21 @@ These executable functional scenarios have been specified on the following runti
 
 ```
 pwsh.exe -nop -c "&{ Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1 }"
+
+Running tests from 1 files.
+[+] XlsxCommand\source\spec\functional_spec.Tests.ps1 4.92s (59 tests)
+Tests completed in 4.95s
+Tests Passed: 59, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
 ```
 
 ## Direct CLI execution inside a PowerShell session
 ```
 Invoke-Pester XlsxCommand\source\spec\functional_spec.Tests.ps1
+
+Running tests from 1 files.
+[+] XlsxCommand\source\spec\functional_spec.Tests.ps1 4.92s (59 tests)
+Tests completed in 4.95s
+Tests Passed: 59, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
 ```
 
 # XlsxCommand — Programmer's guide (technical specification)
