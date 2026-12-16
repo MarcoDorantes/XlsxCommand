@@ -3,9 +3,9 @@
 ## Table of Contents
 
 - [XlsxCommand](#xlsxcommand--documentation-corpus)
-    - [User's guide (usage scenarios)](#xlsxcommand--users-guide-usage-scenarios)
-    - [Executable functional specification](#xlsxcommand--executable-functional-specification)
-    - [Programmer's guide (technical specification)](#xlsxcommand--programmers-guide-technical-specification)
+    - [User's guide (usage scenarios)](#xlsxcommand--users-guide-usage-scenarios) — examples for a subset of usage scenarios.
+    - [Executable functional specification](#xlsxcommand--executable-functional-specification) — the complete functional specification for all supported scenarios.
+    - [Programmer's guide (technical specification)](#xlsxcommand--programmers-guide-technical-specification) — installation, syntax, design, tradeoffs.
 
 # XlsxCommand — User's guide (usage scenarios)
 
