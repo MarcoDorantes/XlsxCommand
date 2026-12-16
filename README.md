@@ -13,16 +13,6 @@
 
 - [XlsxCommand — User's guide (usage scenarios)](#xlsxcommand--users-guide-usage-scenarios)
     - [Summary](#summary)
-    - [The idea of a single ‘*table*’ per Worksheet tab](#the-idea-of-a-single-table-per-worksheet-tab)
-    - [Installation](#installation)
-        - [Installation prerequisites](#installation-prerequisites)
-        - [Installation location and scope](#installation-location-and-scope)
-        - [Installation process of the latest version for the first time](#installation-process-of-the-latest-version-for-the-first-time)
-        - [Installation process to upgrade to the latest version](#installation-process-to-upgrade-to-the-latest-version)
-        - [Uninstall a previously installed version](#uninstall-a-previously-installed-version)
-    - [Syntax of included cmdlets](#syntax-of-included-cmdlets)
-        - [Export-WorksheetXlsx syntax](#export-worksheetxlsx-syntax)
-        - [Import-WorksheetXlsx syntax](#import-worksheetxlsx-syntax)
     - [Export-WorksheetXlsx usage examples](#export-worksheetxlsx-usage-examples)
         - [1. Create an Excel Workbook (XLSX) of one Worksheet tab with default cell formats](#1-create-an-excel-workbook-xlsx-of-one-worksheet-tab-with-default-cell-formats)
         - [2. Create an Excel Workbook (XLSX) of one Worksheet tab with given cell formatting by column relative position](#2-create-an-excel-workbook-xlsx-of-one-worksheet-tab-with-given-cell-formatting-by-column-relative-position)
@@ -46,95 +36,11 @@
         - [19. Skip parsing the marked columns and read data rows of cells as instances of a PowerShell class from an Excel Worksheet tab](#19-skip-parsing-the-marked-columns-and-read-data-rows-of-cells-as-instances-of-a-powershell-class-from-an-excel-worksheet-tab)
 
 ## Summary
-`XlsxCommand` is a PowerShell 7 Binary Module with the following cmdlets: (1) `Export-WorksheetXlsx` to create Excel Worksheet tabs and store them as files in Excel Workbook format (XLSX), and (2) `Import-WorksheetXlsx` to read Excel Worksheet tabs from files in Excel Workbook format (XLSX).
+This User's Guide contains examples for a subset of usage scenarios of both included cmdlets `Export-WorksheetXlsx` and `Import-WorksheetXlsx`.
 
-The cell data processing of both included cmdlets are based on a strict two-dimensional single tabular data structure with rows and columns, i.e., a ‘*table*’, per Excel Worksheet. The first row is the header row. The next rows are data rows.
+For the complete functional specification that includes cases for all supported scenarios, refer to the [Executable functional specification](#xlsxcommand--executable-functional-specification) section.
 
-An Excel Worksheet tab is a two-dimensional **spread** array, not a strict single tabular structure.
-
-Hence, the included cmdlets only work best if the cells of each Worksheet tab in an Excel Workbook are organized as a single ‘*table*’. See the section [The idea of a single ‘*table*’ per Worksheet tab](#the-idea-of-a-single-table-per-worksheet-tab) below.
-
-For the case of `Import-WorksheetXlsx`, like the [PowerShell `Import-Csv` Cmdlet](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/import-csv#notes), the header row determines the number of columns and the column names. The column names are also the names of the properties of the output objects added to the PowerShell Pipeline. The header row is interpreted to be the column headers, unless you use the `Header` parameter to specify column headers. If any row has more values than the header row, the additional values are ignored. On the other hand, if the `Schema` parameter is used, then the names and order of the properties of the output objects added to the PowerShell Pipeline are determined by the provided type. In any case, all rows found in a Worksheet tab are processed as data rows if a non-null value is specified for the `Header` parameter.
-
-## The idea of a single ‘*table*’ per Worksheet tab
-For `XlsxCommand`, the idea of a ‘*table*’ is just a choice made by you to organize your related data in Excel Worksheet cells as rows and columns. One ‘*table*’ per Excel Worksheet tab. This choice is not directly related to any feature by Microsoft Excel where an explicit Excel Table is used. For example, the feature by which you are able to have as many Excel Tables as you like in the same Worksheet tab (see [Overview of Excel tables](https://support.microsoft.com/en-us/excel/overview-of-excel-tables)). Those other uses of the same word ‘*table*’ are not directly related to the idea of a single ‘*table*’ per Worksheet tab here.
-
-## Installation
-### Installation prerequisites
-The `XlsxCommand` module has been tested (installation and included cmdlets) on the following runtime environment:
-1. [PowerShell 7.7.0](https://github.com/PowerShell/PowerShell/releases/tag/v7.7.0)
-2. [PowerShellGet 2.2.5](https://learn.microsoft.com/en-us/powershell/module/powershellget/?view=powershellget-2.x)
-
-The following PowerShell variable and command display data to see if the minimum required versions are already present:
-1. For PowerShell version: `$PSVersionTable.PSVersion`
-2. For PowerShellGet version: `Get-Module -ListAvailable | ? Name -eq PowerShellGet | ft Name,Version`
-
-### Installation location and scope
-The installation process includes a location for the `XlsxCommand` module. Such location is determined by the `Scope` parameter of the `Install-Module` cmdlet. The accessibility of the installed module is also determined by the value of that `Scope` parameter (accessible to all users of the computer or accessible only to the current user of the computer).
-As the default value for the `Scope` parameter varies, checking  the related documentation is in order: [Install-Module -Scope parameter](https://learn.microsoft.com/en-us/powershell/module/powershellget/install-module#-scope)
-
-### Installation process of the latest version for the first time
-The following command does not require administrative permissions on the local machine. The use of its default parameter values may prompt for a confirmation as stated in the related documentation: [Install-Module description](https://learn.microsoft.com/en-us/powershell/module/powershellget/install-module?view=powershellget-2.x#description)
-```
-Install-Module -Name XlsxCommand
-```
-
-### Installation process to upgrade to the latest version
-The following command does not require administrative permissions on the local machine:
-```
-Install-Module -Name XlsxCommand -Force
-```
-
-### Uninstall a previously installed version
-The following command searches for a specific version of `XlsxCommand` module in the local machine. If found, then displays what would look like if you were to run the uninstallation of such specific version.
-```
-Get-InstalledModule XlsxCommand -RequiredVersion 4.4.0 | Uninstall-Module -WhatIf
-```
-
-The following command searches for a specific version of `XlsxCommand` module in the local machine. If found, then asks for confirmation to execute the uninstallation of such specific version.
-```
-Get-InstalledModule XlsxCommand -RequiredVersion 4.4.0 | Uninstall-Module -Confirm
-```
-
-## Syntax of included cmdlets
-### Export-WorksheetXlsx syntax
-```
-Export-WorksheetXlsx [-DestinationExcelXLSXFilePath] <string>
-    [-InputObject <psobject>]
-    [-InputHashtable <OrderedHashtable>]
-    [-Group <Object[]>]
-    [-Tabular <Object[]>]
-    [-DataType {String | Number | Date | Time | Boolean}]
-    [-Align {Left | Center | Right}]
-    [-DataTypeMap <OrderedHashtable>]
-    [-AlignMap <OrderedHashtable>]
-    [-SkipExcelValidator]
-    [-ChangeMissingNumberToStringType]
-    [-IgnoreNumberStoredAsTextValidation]
-    [-TryConvertToNumberFoundAsText]
-    [<CommonParameters>]
-```
-
-### Import-WorksheetXlsx syntax
-```
-Import-WorksheetXlsx [-ExcelXLSXFilePath] <string>
-    -TabNames
-    -SkipExcelValidator
-    [<CommonParameters>]
-    
-
-Import-WorksheetXlsx [-ExcelXLSXFilePath] <string>
-    [-TabName <string>]
-    [-AsRawCellData]
-    [-Header <string[]>]
-    [-First <int>]
-    [-Last <int>]
-    [-Skip <int>]
-    [-Schema <PSTypeName>]
-    [-SkipExcelValidator]
-    [-UseDefaultNameForUnspecifiedHeader]
-    [<CommonParameters>]
-```
+For installation, detailed syntax, overall design, main tradeoffs, and additional technical details, refer to the [Programmer's guide (technical specification)](#xlsxcommand--programmers-guide-technical-specification) section.
 
 ## Export-WorksheetXlsx usage examples
 ### 1. Create an Excel Workbook (XLSX) of one Worksheet tab with default cell formats.
@@ -591,7 +497,7 @@ The complete set of functional scenarios supported by `XlsxCommand` is conveyed 
 
 The functional scenarios are grouped in two levels:
 - Component-level: self-contained scenarios with no direct or fixed external file dependencies other than `XlsxCommand` itself.
-- Integration-level: there is a fixed set of prepared external Excel XLSX Workbook files that must exist for the scenarios to complete.
+- Integration-level: there is a fixed set of prepared external Excel Workbook (XLSX) files that must exist for the scenarios to complete.
 
 ## Installation
 ### Installation prerequisites
@@ -626,6 +532,16 @@ Tests Passed: 59, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
 
 - [XlsxCommand — Programmer's guide (technical specification)](#xlsxcommand--programmers-guide-technical-specification)
     - [Summary](#summary-2)
+    - [The idea of a single ‘*table*’ per Worksheet tab](#the-idea-of-a-single-table-per-worksheet-tab)
+    - [Installation](#installation)
+        - [Installation prerequisites](#installation-prerequisites)
+        - [Installation location and scope](#installation-location-and-scope)
+        - [Installation process of the latest version for the first time](#installation-process-of-the-latest-version-for-the-first-time)
+        - [Installation process to upgrade to the latest version](#installation-process-to-upgrade-to-the-latest-version)
+        - [Uninstall a previously installed version](#uninstall-a-previously-installed-version)
+    - [Syntax of included cmdlets](#syntax-of-included-cmdlets)
+        - [Export-WorksheetXlsx syntax](#export-worksheetxlsx-syntax)
+        - [Import-WorksheetXlsx syntax](#import-worksheetxlsx-syntax)
     - [Directed acyclic graph (DAG) of major external dependencies](#directed-acyclic-graph-dag-of-major-external-dependencies)
         - [Export-WorksheetXlsx Cmdlet external dependencies](#export-worksheetxlsx-cmdlet-external-dependencies)
         - [Import-WorksheetXlsx Cmdlet external dependencies](#import-worksheetxlsx-cmdlet-external-dependencies)
@@ -633,7 +549,95 @@ Tests Passed: 59, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
 [*Back to top*](#xlsxcommand--documentation-corpus)
 
 ## Summary
-A general view of the design of `XlsxCommand` will be presented here, main tradeoffs, and a selection of its internals. (*Pending...*)
+`XlsxCommand` is a PowerShell 7 Binary Module with the following cmdlets: (1) `Export-WorksheetXlsx` to create Excel Worksheet tabs and store them as files in Excel Workbook format (XLSX), and (2) `Import-WorksheetXlsx` to read Excel Worksheet tabs from files in Excel Workbook format (XLSX).
+
+The cell data processing of both included cmdlets are based on a strict two-dimensional single tabular data structure with rows and columns, i.e., a ‘*table*’, per Excel Worksheet. The first row is the header row. The next rows are data rows.
+
+An Excel Worksheet tab is a two-dimensional **spread** array, not a strict single tabular structure.
+
+Hence, the included cmdlets only work best if the cells of each Worksheet tab in an Excel Workbook are organized as a single ‘*table*’. See the section [The idea of a single ‘*table*’ per Worksheet tab](#the-idea-of-a-single-table-per-worksheet-tab) below.
+
+For the case of `Import-WorksheetXlsx`, like the [PowerShell `Import-Csv` Cmdlet](https://learn.microsoft.com/en-us/powershell/module/microsoft.powershell.utility/import-csv#notes), the header row determines the number of columns and the column names. The column names are also the names of the properties of the output objects added to the PowerShell Pipeline. The header row is interpreted to be the column headers, unless you use the `Header` parameter to specify column headers. If any row has more values than the header row, the additional values are ignored. On the other hand, if the `Schema` parameter is used, then the names and order of the properties of the output objects added to the PowerShell Pipeline are determined by the provided type. In any case, all rows found in a Worksheet tab are processed as data rows if a non-null value is specified for the `Header` parameter.
+
+## The idea of a single ‘*table*’ per Worksheet tab
+For `XlsxCommand`, the idea of a ‘*table*’ is just a choice made by you to organize your related data in Excel Worksheet cells as rows and columns. One ‘*table*’ per Excel Worksheet tab. This choice is not directly related to any feature by Microsoft Excel where an explicit Excel Table is used. For example, the feature by which you are able to have as many Excel Tables as you like in the same Worksheet tab (see [Overview of Excel tables](https://support.microsoft.com/en-us/excel/overview-of-excel-tables)). Those other uses of the same word ‘*table*’ are not directly related to the idea of a single ‘*table*’ per Worksheet tab here.
+
+## Installation
+### Installation prerequisites
+The `XlsxCommand` module has been tested (installation and included cmdlets) on the following runtime environment:
+1. [PowerShell 7.7.0](https://github.com/PowerShell/PowerShell/releases/tag/v7.7.0)
+2. [PowerShellGet 2.2.5](https://learn.microsoft.com/en-us/powershell/module/powershellget/?view=powershellget-2.x)
+
+The following PowerShell variable and command display data to see if the minimum required versions are already present:
+1. For PowerShell version: `$PSVersionTable.PSVersion`
+2. For PowerShellGet version: `Get-Module -ListAvailable | ? Name -eq PowerShellGet | ft Name,Version`
+
+### Installation location and scope
+The installation process includes a location for the `XlsxCommand` module. Such location is determined by the `Scope` parameter of the `Install-Module` cmdlet. The accessibility of the installed module is also determined by the value of that `Scope` parameter (accessible to all users of the computer or accessible only to the current user of the computer).
+As the default value for the `Scope` parameter varies, checking  the related documentation is in order: [Install-Module -Scope parameter](https://learn.microsoft.com/en-us/powershell/module/powershellget/install-module#-scope)
+
+### Installation process of the latest version for the first time
+The following command does not require administrative permissions on the local machine. The use of its default parameter values may prompt for a confirmation as stated in the related documentation: [Install-Module description](https://learn.microsoft.com/en-us/powershell/module/powershellget/install-module?view=powershellget-2.x#description)
+```
+Install-Module -Name XlsxCommand
+```
+
+### Installation process to upgrade to the latest version
+The following command does not require administrative permissions on the local machine:
+```
+Install-Module -Name XlsxCommand -Force
+```
+
+### Uninstall a previously installed version
+The following command searches for a specific version of `XlsxCommand` module in the local machine. If found, then displays what would look like if you were to run the uninstallation of such specific version.
+```
+Get-InstalledModule XlsxCommand -RequiredVersion 4.4.0 | Uninstall-Module -WhatIf
+```
+
+The following command searches for a specific version of `XlsxCommand` module in the local machine. If found, then asks for confirmation to execute the uninstallation of such specific version.
+```
+Get-InstalledModule XlsxCommand -RequiredVersion 4.4.0 | Uninstall-Module -Confirm
+```
+
+## Syntax of included cmdlets
+### Export-WorksheetXlsx syntax
+```
+Export-WorksheetXlsx [-DestinationExcelXLSXFilePath] <string>
+    [-InputObject <psobject>]
+    [-InputHashtable <OrderedHashtable>]
+    [-Group <Object[]>]
+    [-Tabular <Object[]>]
+    [-DataType {String | Number | Date | Time | Boolean}]
+    [-Align {Left | Center | Right}]
+    [-DataTypeMap <OrderedHashtable>]
+    [-AlignMap <OrderedHashtable>]
+    [-SkipExcelValidator]
+    [-ChangeMissingNumberToStringType]
+    [-IgnoreNumberStoredAsTextValidation]
+    [-TryConvertToNumberFoundAsText]
+    [<CommonParameters>]
+```
+
+### Import-WorksheetXlsx syntax
+```
+Import-WorksheetXlsx [-ExcelXLSXFilePath] <string>
+    -TabNames
+    -SkipExcelValidator
+    [<CommonParameters>]
+    
+
+Import-WorksheetXlsx [-ExcelXLSXFilePath] <string>
+    [-TabName <string>]
+    [-AsRawCellData]
+    [-Header <string[]>]
+    [-First <int>]
+    [-Last <int>]
+    [-Skip <int>]
+    [-Schema <PSTypeName>]
+    [-SkipExcelValidator]
+    [-UseDefaultNameForUnspecifiedHeader]
+    [<CommonParameters>]
+```
 
 ## Directed acyclic graph (DAG) of major external dependencies
 By '*major*' we mean a dependency which provides most of the functionality for a feature.
