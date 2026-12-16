@@ -479,6 +479,8 @@ IdIgnored Name
           Process3
 ```
 
+[*Back to top*](#xlsxcommand--documentation-corpus)
+
 # XlsxCommand — Executable functional specification
 
 ## Table of Contents
@@ -525,6 +527,8 @@ Running tests from 1 files.
 Tests completed in 4.95s
 Tests Passed: 59, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
 ```
+
+[*Back to top*](#xlsxcommand--documentation-corpus)
 
 # XlsxCommand — Programmer's guide (technical specification)
 
