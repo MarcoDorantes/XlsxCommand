@@ -590,7 +590,7 @@ IdIgnored Name
 The complete set of functional scenarios supported by `XlsxCommand` is conveyed in this executable functional specification — of which the entry point is `XlsxCommand\source\spec\functional_spec.Tests.ps1`.
 
 The functional scenarios are grouped in two levels:
-- Component-level: self-contained with no direct or fixed external file dependencies other than `XlsxCommand` itself.
+- Component-level: self-contained scenarios with no direct or fixed external file dependencies other than `XlsxCommand` itself.
 - Integration-level: there is a fixed set of prepared external Excel XLSX Workbook files that must exist for the scenarios to complete.
 
 ## Installation
