@@ -485,8 +485,8 @@ IdIgnored Name
 
 - [XlsxCommand — Executable functional specification](#xlsxcommand--executable-functional-specification)
     - [Summary](#summary-1)
-    - [Installation](#installation-1)
-        - [Installation prerequisites](#installation-prerequisites-1)
+    - [Installation](#installation)
+        - [Installation prerequisites](#installation-prerequisites)
     - [Direct CLI execution from outside PowerShell](#direct-cli-execution-from-outside-powershell)
     - [Direct CLI execution inside a PowerShell session](#direct-cli-execution-inside-a-powershell-session)
 
@@ -502,7 +502,7 @@ The functional scenarios are grouped in two levels:
 ## Installation
 ### Installation prerequisites
 These executable functional scenarios have been specified on the following runtime environment:
-1. [`XlsxCommand` (see installation prerequisites)](#installation-prerequisites)
+1. [`XlsxCommand` (see installation prerequisites)](#installation-prerequisites-1)
 2. [Pester 6.3.0](https://pester.dev/docs/introduction/installation)
 
 ## Direct CLI execution from outside PowerShell
@@ -533,8 +533,8 @@ Tests Passed: 59, Failed: 0, Skipped: 0, Inconclusive: 0, NotRun: 0
 - [XlsxCommand — Programmer's guide (technical specification)](#xlsxcommand--programmers-guide-technical-specification)
     - [Summary](#summary-2)
     - [The idea of a single ‘*table*’ per Worksheet tab](#the-idea-of-a-single-table-per-worksheet-tab)
-    - [Installation](#installation)
-        - [Installation prerequisites](#installation-prerequisites)
+    - [Installation](#installation-1)
+        - [Installation prerequisites](#installation-prerequisites-1)
         - [Installation location and scope](#installation-location-and-scope)
         - [Installation process of the latest version for the first time](#installation-process-of-the-latest-version-for-the-first-time)
         - [Installation process to upgrade to the latest version](#installation-process-to-upgrade-to-the-latest-version)
